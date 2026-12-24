@@ -4,7 +4,7 @@ Peer-reviewed-quality technical papers describing the PLATO architecture.
 
 ## Papers
 
-### [Constraint Theory](./constraint-theory-paper.md)
+### [Constraint Theory](https://github.com/SuperInstance/plato-papers/blob/master/constraint-theory-paper.md)
 Trading continuous precision for discrete exactness in AI knowledge substrates. 2,328 words.
 
 - Pythagorean manifold snapping for deterministic behavior
@@ -16,8 +16,22 @@ Trading continuous precision for discrete exactness in AI knowledge substrates. 
 - 880:1 seed-to-tile compression
 - ~11,000 fleet tiles
 
-### [The Mycorrhizal Fleet](./mycorrhizal-fleet-paper.md)
+### [The Mycorrhizal Fleet](https://github.com/SuperInstance/plato-papers/blob/master/mycorrhizal-fleet-paper.md)
 Multi-agent coordination without central control. 5,000 words.
+
+## The package
+
+```bash
+pip install plato-papers
+```
+
+A small library for tracking papers and citations:
+
+```python
+from plato_papers.papers import PaperManager
+
+manager = PaperManager()
+```
 
 ## Citation
 
