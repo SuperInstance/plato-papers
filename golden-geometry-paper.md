@@ -42,7 +42,7 @@ The errors were sought by three million random rotations and then by climbing fr
 
 How much is left to gain? For any body-centred arrangement that wasted nothing, the figure would be about 0.053°. The rooms are within 2 percent of it, so this road ends here.
 
-**What it costs.** The code needs a table of 1.7 MB for 32 bits and 5 kB for 16. Writing takes about 250 ns and reading 100 to 170 ns on our machine. The others need no table and are faster. The *mean* error is only 5 percent better than the warped scheme's at 32 bits, and at 16 bits it is 5 percent worse. This is a code for when the worst case counts.
+**What it costs.** The code needs a table of 1.7 MB for 32 bits and 1.3 kB for 16. Writing takes about 250 ns and reading 100 to 170 ns on our machine. The others need no table and are faster. The *mean* error is only 5 percent better than the warped scheme's at 32 bits, and at 16 bits it is 5 percent worse. This is a code for when the worst case counts.
 
 **Is it new?** The 600-cell has long been used to sample rotations evenly, for instance in [2]. We did not find it used as a code in this way, and we did not search very hard.
 
