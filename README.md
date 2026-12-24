@@ -19,6 +19,14 @@ Trading continuous precision for discrete exactness in AI knowledge substrates. 
 ### [The Mycorrhizal Fleet](https://github.com/SuperInstance/plato-papers/blob/master/mycorrhizal-fleet-paper.md)
 Multi-agent coordination without central control. 5,000 words.
 
+### [What the Icosahedron Is Good For](https://github.com/SuperInstance/plato-papers/blob/master/golden-geometry-paper.md)
+Golden-ratio geometry across the stack: sixteen claims, tested. Two were worth building. Most gave nothing, and the reasons are here.
+
+- A rotation in 32 bits, off by 0.108 degrees at worst
+- Addresses on the sphere from whole numbers alone, on cells nearly equal in size
+- Why weight matrices have no geometry, and other charted rocks
+- Every number comes from [`golden/run.sh`](https://github.com/SuperInstance/plato-papers/tree/master/golden)
+
 ## The package
 
 ```bash
