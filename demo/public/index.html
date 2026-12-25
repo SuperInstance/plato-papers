@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go and see</title>
+<meta name="claude:search" content="Five hands-on demonstrations of mathematical results. Steer a boat and watch when its bearings reveal another boat's distance, compare one address worked out by two machines, zoom into the Mandelbrot set with 32-bit numbers, throw rotations into two 16-bit codes, and put a neural network in disguise. Looks like a sea chart in blue, white and magenta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23cfe8f2%22/%3E%3Cpath d=%22M27 16Q19 9 6 10v12q13 1 21-6z%22 fill=%22%23b0177b%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08181f);--shoal:light-dark(#cfe8f2,#0f303c);--ink:light-dark(#0f2833,#e8f4f8);--deep:light-dark(#1b6785,#79c0d8);--hot:light-dark(#b0177b,#ff6cc4);--contour:light-dark(#93c8db,#1f5365);--on:light-dark(#fff,#240017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.shoal{background:var(--shoal)}
+h1,h2{font-weight:600;line-height:1.08;margin:0 0 .35em;letter-spacing:-.01em;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(26px,3.2vw,36px)}
+p{max-width:66ch;margin:0 0 1em}a{color:var(--hot);text-underline-offset:3px}
+button,input{font:500 16px Barlow,"Segoe UI",sans-serif;color:var(--ink);min-height:44px;border:1.5px solid var(--deep);border-radius:4px;background:var(--bg)}
+button{padding:0 16px;cursor:pointer}button[aria-pressed=true],button.main{background:var(--hot);border-color:var(--hot);color:var(--on)}
+input:not([type=range]){padding:0 10px;width:100%}input[type=range]{width:100%;accent-color:var(--hot);border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+canvas{display:block;width:100%}.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.label{font-size:15px;color:var(--deep)}.number{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#swatch{position:absolute;visibility:hidden}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<span id="swatch"></span>
+
+<style>
+.helm{background:var(--shoal);padding:clamp(18px,2.6vw,34px) 0 0}.helm .in{padding-inline:max(16px,1vw)}
+#sea{height:clamp(250px,42vw,480px);touch-action:pan-y}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px clamp(12px,3vw,40px);padding-block:14px;border-top:1.5px solid var(--contour)}
+.steer{background:var(--deep);border-color:var(--deep);color:light-dark(#fff,#04202a);touch-action:none;user-select:none;-webkit-user-select:none}
+.foot{background:var(--bg);padding-block:10px 6px}#say{min-height:3.1em;margin:0}
+@media(max-width:720px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="helm">
+  <div class="in">
+    <h1>How far away is that boat?</h1>
+    <p>You see its direction and nothing else. Every outline is a boat that would look exactly the same from here. Steer, and find out which one is real.</p>
+  </div>
+  <canvas id="sea" tabindex="0" role="img" aria-label="A chart with your boat, the other boat, and outlines of all the boats that fit what you have seen"></canvas>
+  <div class="in"><div class="gauges">
+    <div><div class="label">You know its distance to</div><div class="big" id="known">unknown</div></div>
+    <div><div class="label">Which is</div><div class="big" id="metres">? m</div></div>
+    <div><div class="label">Can they tell you turned?</div><div class="big" id="seen">no</div></div>
+    <div><div class="label">Watched for</div><div class="big" id="clock">0 s</div></div>
+  </div></div>
+</header>
+<div class="foot band" style="padding-top:14px"><div class="in">
+  <div class="row">
+    <button class="steer" id="up">Push left</button><button class="steer" id="down">Push right</button>
+    <button data-plan="steady">Steady</button><button data-plan="hold">Push and hold</button><button data-plan="reverse">Reverse half way</button><button data-plan="weave">Wild weave</button>
+    <button id="go">Pause</button>
+  </div>
+  <p id="say"></p>
+</div></div>
+<section class="band" style="padding-top:8px"><div class="in two">
+  <p>As long as your course is steady, no amount of looking helps. A push tells you the distance only by the part of it that <em>shows</em>: whatever teaches you also gives you away. Look at the two middle gauges while the last outlines fade.</p>
+  <p>Bearings are good to 0.2 degrees, twice a second, and the engine gives 0.05 m/s². The gauges show the best that any method could do. From <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/7-it-must-show.md">It Must Show to Teach</a> and <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/8-the-best-push.md">The Best Push</a>. A simulation, and not a lookout.</p>
+</div></section>
+
+<style>
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#globe{height:clamp(280px,34vw,430px)}
+.answers{border-block:1.5px solid var(--contour);margin-block:14px;padding-block:10px;display:grid;gap:8px}.answers .number{font-size:clamp(18px,2.2vw,23px);font-weight:600}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}.bar i{height:14px;background:var(--bg)}.bar b{display:block;height:100%;min-width:1px;background:var(--hot)}.bar span:last-child{text-align:right}
+</style>
+<section class="band shoal"><div class="in two">
+  <div>
+    <h2>Two machines, one address</h2>
+    <p>Any direction in the sky gets an address: a triangle, then a triangle in it, and so on. This page works it out here. A Worker on Cloudflare works it out there, with other code.</p>
+    <div class="keys"><label class="label">x<input id="dx" inputmode="numeric" value="3"></label><label class="label">y<input id="dy" inputmode="numeric" value="-1"></label><label class="label">z<input id="dz" inputmode="numeric" value="2"></label></div>
+    <label class="label" for="level">Cut <span id="cuts">20</span> times</label><input id="level" type="range" min="0" max="26" value="20">
+    <button id="dice">Another direction</button>
+    <div class="answers" aria-live="polite">
+      <div><div class="label">Your browser</div><div class="number" id="mine">…</div></div>
+      <div><div class="label" id="place">The other machine</div><div class="number" id="edge">…</div></div>
+      <div id="verdict"></div>
+    </div>
+  </div>
+  <div>
+    <canvas id="globe" role="img" aria-label="The sphere in sixty triangles, with the chosen cell and the triangles around it"></canvas>
+    <p style="margin-top:18px">With ordinary 32-bit numbers, two machines that only add in a different order give these shares of directions two different addresses:</p>
+    <div id="drift"></div>
+    <p class="label" style="margin-top:10px">Counted just now on 600 directions. <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/2-golden-cells.md">Golden Cells</a></p>
+  </div>
+</div></section>
+
+<style>.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,2vw,28px)}.pair canvas{aspect-ratio:1;image-rendering:auto}.pair figure{margin:0}figcaption{font-size:15px;padding-top:6px}</style>
+<section class="band"><div class="in">
+  <h2>Half the digits, and deeper</h2>
+  <p>The same spot in the Mandelbrot set, twice. On the left each point is written in full, in 64 bits. On the right only its difference from one exact place, in 32.</p>
+  <div class="pair">
+    <figure><canvas id="abs"></canvas><figcaption>Written in full, 64 bits</figcaption></figure>
+    <figure><canvas id="rel"></canvas><figcaption>As a difference, 32 bits</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:14px"><div><label class="label" for="depth">Width of the view: one part in 10<sup id="wide"></sup></label><input id="depth" type="range" min="1" max="30" value="15"></div><p><span id="zoomsay"></span> <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/4-finer-is-not-harder.md">Finer Is Not Harder</a></p></div>
+</div></section>
+
+<style>#hist{height:clamp(220px,26vw,300px)}.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:14px}</style>
+<section class="band shoal"><div class="in two">
+  <div>
+    <h2>Where do the errors stop?</h2>
+    <p>Write any rotation in 16 bits and read it back. Most codes are usually good and sometimes bad. This one divides all rotations into sixty dodecahedral rooms, and its worst error has a proof: 4.96 degrees.</p>
+    <div class="score">
+      <div><div class="label">Rooms, worst so far</div><div class="big" id="worstA" style="color:var(--hot)">–</div></div>
+      <div><div class="label">Usual code, worst so far</div><div class="big" id="worstB" style="color:var(--deep)">–</div></div>
+    </div>
+    <button class="main" id="throw">Throw 20,000 more</button>
+    <p class="label" style="margin-top:10px"><span id="thrown">0</span> random rotations so far. The usual code is "smallest three". <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/1-dodecahedral-rooms.md">Dodecahedral Rooms</a></p>
+  </div>
+  <canvas id="hist" role="img" aria-label="How often each error occurs, for both codes"></canvas>
+</div></section>
+
+<style>.net canvas{height:clamp(150px,20vw,240px);background:var(--bg);outline:1.5px solid var(--contour)}dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;margin:12px 0}dt{color:var(--deep)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}@media(max-width:560px){.net .pair{grid-template-columns:minmax(0,1fr);gap:22px}.net canvas{height:150px}}</style>
+<section class="band net"><div class="in">
+  <h2>One network, many costumes</h2>
+  <p>A small network that reads handwritten digits. Its neurons can be resized and shuffled without changing a single answer. So the numbers inside look like another network. Bring both to a common form, and it cannot hide.</p>
+  <div class="row"><button class="main" id="dress">Another costume</button><button id="undress">As it was trained</button></div>
+  <div class="pair">
+    <div><canvas id="wornmap" role="img" aria-label="Weights of the network in its costume"></canvas><dl><dt>In costume, fingerprint</dt><dd id="wornprint"></dd><dt>Digits read right</dt><dd id="wornfull"></dd><dt>Stored in 4 bits</dt><dd id="wornfour"></dd></dl></div>
+    <div><canvas id="commonmap" role="img" aria-label="Weights of the same network in its common form"></canvas><dl><dt>Common form, fingerprint</dt><dd id="commonprint"></dd><dt>Digits read right</dt><dd id="commonfull"></dd><dt>Stored in 4 bits</dt><dd id="commonfour"></dd></dl></div>
+  </div>
+  <p>497 digits it has never seen. <a href="https://github.com/SuperInstance/plato-papers/blob/master/series/3-the-shape-of-a-network.md">One Network, Many Costumes</a></p>
+</div></section>
+
+<footer class="band" style="background:var(--deep);color:light-dark(#fff,#04202a)"><div class="in">
+  <p style="margin:0">Everything on this page is worked out while you watch. The papers, their proofs, and what did not work are in <a style="color:inherit" href="https://github.com/SuperInstance/plato-papers">plato-papers</a>. No outside mathematician has reviewed them yet.</p>
+  <p id="trouble" role="alert" style="margin:0"></p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
