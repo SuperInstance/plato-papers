@@ -2,6 +2,8 @@
 
 The papers behind PLATO and its geometry. **This branch, `master`, is the current version of everything.** Nothing here has been reviewed by an outside mathematician yet. Every paper with experiments says how to run them, and what did not work.
 
+**Rather see than read?** [`demo/`](https://github.com/SuperInstance/plato-papers/tree/master/demo) is a page you can play with: steer a boat, zoom, put a network in disguise. It runs on Cloudflare with one command.
+
 **New here?** Read [One Principle, Five Places](https://github.com/SuperInstance/plato-papers/blob/master/series/6-one-principle.md), then whichever of the eight short papers you need.
 
 | | Status |
