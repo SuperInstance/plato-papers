@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every figure and every number of the six papers, in about two minutes on two cores.
+# Every figure and every number of the six papers, in about two and a half minutes on two cores.
 # pip install numpy scipy matplotlib torch scikit-learn
 set -e
 cd "$(dirname "$0")"

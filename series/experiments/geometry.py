@@ -88,3 +88,18 @@ def smallest_three(q, steps):
 def random_turns(n, rng):
     q = rng.normal(size=(n, 4))
     return q / np.linalg.norm(q, axis=1, keepdims=True)
+
+
+def climb(code, rng, starts=4000, steps=400):
+    """The worst error we can find: begin at the worst of many rotations and walk uphill."""
+    q = random_turns(starts * 100, rng)
+    q = q[np.argsort(-between(q, code(q)))[:starts]]
+    best = between(q, code(q))
+    h = np.radians(best)[:, None] / 4
+    for _ in range(steps):
+        t = q + h * random_turns(starts, rng)
+        t /= np.linalg.norm(t, axis=1, keepdims=True)
+        e = between(t, code(t))
+        up = e > best
+        q, best, h = np.where(up[:, None], t, q), np.where(up, e, best), np.where(up[:, None], h, h * 0.97)
+    return best.max()

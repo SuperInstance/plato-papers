@@ -4,7 +4,7 @@
 
 *Paper 4 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p4_zoom.py`](experiments/p4_zoom.py); the table in section 4 by [`relative/zoom.py`](../relative/zoom.py).*
 
-**Abstract.** Zooming in seems to need ever more digits. It does not, if one place is written exactly and all others as differences from it. We state why, for any repeated polynomial step, and show it on the Mandelbrot set. At a width of $`10^{-20}`$, 64-bit absolute numbers give an empty square and 32-bit differences give the picture. At the point we chose, the picture itself does not change on the way down either: it was identical, pixel for pixel, at widths from $`10^{-17}`$ to $`10^{-127}`$. The same idea keeps a small object round on a chart of the whole earth.
+**Abstract.** Zooming in seems to need ever more digits. It does not, if one place is written exactly and all others as differences from it. We state why, for any repeated polynomial step, and show it on the Mandelbrot set. At a width of $`10^{-20}`$, 64-bit absolute numbers give an empty square and 32-bit differences give the picture. At the point we chose, the picture itself does not change on the way down either: at three widths, $`6\cdot10^{-17}`$, $`4\cdot10^{-50}`$ and $`10^{-127}`$, each view turned to match, it was the same at every pixel once two steps a zoom are taken off. The same idea keeps a small object round on a chart of the whole earth.
 
 ![Absolute in 64 bits, and relative in 32](figures/4-half-the-bits.png)
 
@@ -12,7 +12,11 @@
 
 An absolute number has to say *where* and *how different* in the same digits.
 
-**Proposition 1.** In floating point with relative rounding $`u`$, points near $`c`$ can be told apart only down to a spacing of about $`2u|c|`$. *Check:* at width $`10^{-20}`$ the 129,600 pixels of the middle picture stand on 360 different numbers: one imaginary part for all of them, since it is close to 1, and one real part for each column.
+**Proposition 1.** In floating point with relative rounding $`u`$, real numbers near $`x`$ can be told apart only down to a spacing between $`u|x|`$ and $`2u|x|`$.
+
+*Proof.* Between two powers of two, $`2^e \le |x| < 2^{e+1}`$, the numbers are evenly spaced by $`2u\cdot2^e`$. ∎
+
+A point of the plane is two such numbers. *Check:* at width $`10^{-20}`$ the 129,600 pixels of the middle picture stand on 360 different numbers: one imaginary part for all of them, since it is close to 1, and one real part for each column, since it is close to 0. The first step $`z^2 + c`$ adds that real part to one near $`-1`$, and then it is lost too.
 
 ## 2. Differences
 
@@ -28,7 +32,7 @@ exactly, and $`C`$ and $`c`$ do not appear.
 
 *Proof.* Subtract $`Z_{n+1} = Z_n^2 + C`$ from $`z_{n+1} = (Z_n + d_n)^2 + C + \delta`$. ∎
 
-**Why precision stops mattering.** While $`d`$ is small, all terms on the right are of its own size. Floating point rounds each *relative to itself*, so one step adds an error of a few $`u`$ times the terms, however small they are. In absolute form the error is $`u`$ times $`|Z_n|`$, however small the difference is. Zooming in by any factor scales $`\delta`$, $`d`$ and the rounding error together. The same argument works for any polynomial step: expand it round the reference, and the constant term cancels.
+**Why precision stops mattering.** While $`d`$ is small, all terms on the right are of its own size at most. Floating point rounds each *relative to itself*, so one step adds an error of a few $`u`$ times the terms, however small they are. In absolute form the error is $`u`$ times $`|Z_n|`$, however small the difference is. To first order, zooming in by any factor scales $`\delta`$, $`d`$ and the rounding error together. The same argument works for any polynomial step: expand it round the reference, and the constant term cancels.
 
 The reference orbit itself must be right. We take $`C = i`$, whose orbit is $`i,\ -1+i,\ -i,\ -1+i,\ \dots`$: whole numbers, for ever. In general it is computed once, with as many digits as the depth needs.
 
@@ -42,9 +46,9 @@ The point $`i`$ falls into a loop of two, $`-1+i \to -i`$. Going once round it m
 
 *Check.* We compared counts at 129,600 pixels, less two for each zoom. The views after 22, 66 and 169 zooms (widths $`6\cdot10^{-17}`$, $`4\cdot10^{-50}`$ and $`10^{-127}`$, with 64-bit differences) were identical at **every pixel**. The first, at width 0.002, agreed at 96.75 percent, since the square $`d^2`$ still matters there.
 
-## 4. Against exact arithmetic
+## 4. Against many digits
 
-Counts at 21 x 21 points, compared with whole-number arithmetic of up to 280 bits:
+Counts at 21 x 21 points, compared with fixed-point arithmetic of up to 280 bits:
 
 | Width | Absolute, 64-bit | Relative, 64-bit | **Relative, 32-bit** |
 |---|---|---|---|
@@ -61,7 +65,7 @@ A ring 1.5 metres across on a quay, in 32-bit metres. Measured from the middle o
 
 ## 6. What depth does cost
 
-**The address.** To say where a view of width $`w`$ is in the plane takes about $`2\log_2(1/w)`$ bits: 133 at $`10^{-20}`$ and 850 at $`10^{-128}`$. No way of writing escapes it, because there are that many places to be. What we escape is carrying those bits in every pixel. They are paid once.
+**The address.** To say where a view of width $`w`$ is in the plane takes, for a typical place, about $`2\log_2(1/w)`$ bits: 133 at $`10^{-20}`$ and 850 at $`10^{-128}`$. No way of writing escapes it, because there are that many places to be. (A few places, like our $`i`$, have short names at any depth.) What we escape is carrying those bits in every pixel. They are paid once.
 
 ## 7. Limits
 

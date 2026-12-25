@@ -134,7 +134,10 @@ print(f"  as stored: {len(raw)} different; in canonical form: {len(seen)} differ
 hit = [(W.copy(), b.copy()) for W, b in first]
 hit[1][0][3, 5] *= 1.01
 print("  one weight of the 26,122 made 1% larger: fingerprint", fingerprint(canonical(hit)), "against", fingerprint(base))
-print("  five networks trained from other seeds:", len({fingerprint(canonical(train('ReLU', (128, 128), s))) for s in range(5)}), "different")
+print("  five networks trained from other seeds:", len({fingerprint(canonical(train('ReLU', (128, 128), s))) for s in range(1, 6)}), "different, none of them the first:", fingerprint(base) not in {fingerprint(canonical(train('ReLU', (128, 128), s))) for s in range(1, 6)})
+
+twice = [first[0], (first[1][0] * 2, first[1][1]), first[2]]
+print(f"  the middle matrix doubled: every cross ratio the same, an output changes by up to {100*np.abs(run(twice,'ReLU')-run(first,'ReLU')).max()/np.abs(run(first,'ReLU')).max():.0f}% of the largest")
 
 print("\nmixing a network with itself in disguise, half and half: accuracy %")
 mean = lambda a, b, t=0.5: [((1 - t) * W + t * V, (1 - t) * p + t * q) for (W, p), (V, q) in zip(a, b)]

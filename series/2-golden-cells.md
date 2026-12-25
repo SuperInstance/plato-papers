@@ -30,7 +30,7 @@ To cut a triangle into four, let $`S = w_1 + w_2 + w_3`$. If some $`2w_i \ge S`$
 
 *Proof.* All weights and $`S`$ are linear in $`d`$, so $`k`$ multiplies every quantity whose sign is tested. By Lemma 1 the tests are exact. Ties are settled by the order of the faces and corners, which is part of the rule. ∎
 
-**Proposition 3.** The numbers grow by one bit a cut.
+**Proposition 3.** The numbers grow by at most one bit a cut, plus a constant.
 
 *Proof.* The value $`w`$ stays between $`0`$ and $`S`$. But $`w = a + b\varphi`$ has a companion $`\bar w = a + b(1-\varphi)`$, and from $`w \to 2w - S`$ or $`S - 2w`$ follows $`|\bar w_n| + |\bar S| \le 2^n(|\bar w_0| + |\bar S|)`$. Both $`a`$ and $`b`$ are bounded by a constant times $`|w| + |\bar w|`$. ∎
 
@@ -49,7 +49,7 @@ We wrote the same recipe in 32-bit floating point, twice: one adds the three pro
 
 20,000 directions; the last column uses 4,000 of them. If the address is a key, a hash or a name for a place, two boats have then stored the same thing in two places. The Rust, JavaScript and Python versions of the exact rule give the same address for all 524 test directions of [the module's test file](https://github.com/SuperInstance/constraint-theory-core).
 
-*To be fair:* in 64 bits the trouble is rare at this depth. In [an earlier test](../golden-geometry-paper.md) nothing differed at 20 cuts for random directions, and 0.045 percent did for directions near an edge. Rare is harder to find than frequent.
+*To be fair:* in 64 bits the trouble is rare at this depth. In [an earlier test](../golden-geometry-paper.md) nothing differed at 20 cuts for random directions, and 0.045 percent did for directions given by small whole numbers, which often lie on or near an edge. Rare is harder to find than frequent.
 
 ## 5. How even are the cells?
 
@@ -57,17 +57,17 @@ We wrote the same recipe in 32-bit floating point, twice: one adds the three pro
 
 *Proof.* A small flat piece of area $`dA`$ at distance $`r`$ is seen under the solid angle $`d\Omega = \cos\theta\, dA / r^2 = (d/r^3)\, dA`$. All pieces have the same $`dA`$, so the ratio is $`(r_{\max}/r_{\min})^3`$, with $`r_{\min} = d`$ and $`r_{\max} = R`$. ∎
 
-So evenness has nothing to do with how fine the cells are. It is decided by how far the solid is from round. For the icosahedron, $`(R/d)^3 = 1.993`$. We raise a low pyramid on each face until its peak is as far out as the corners, with heights 10 and 11 so that all is still whole numbers. Then it is **1.275**. Measured: 1.93 after five cuts and 1.24 after four, on their way there. The picture shows both.
+So evenness has nothing to do with how fine the cells are. It is decided by how far the solid is from round. For the icosahedron, $`(R/d)^3 = 1.993`$. The dodecahedron alone is worse, but its corners are in the ring too. We raise a pyramid on each of its twelve faces, until the peaks are as nearly as far out as the corners as the small numbers 10 and 11 allow (19.02 against 19.05). That gives 60 triangles, and **1.275**. Measured: 1.93 after five cuts and 1.24 after four, on their way there. The picture shows both.
 
 ## 6. What was known
 
-Triangular grids on the icosahedron are old and well studied, and other grids are more even or have hexagons: [1] compares many, and gives 1.99 for the hexagonal grid H3. Exact arithmetic in quadratic fields is standard. What we add is putting them together, so that the *address* is exact, and the pyramids that keep it so.
+Triangular grids on the icosahedron are old and well studied, and other grids are more even or have hexagons: [1] compares many, and says the hexagonal grid H3 has cells that differ nearly twofold. Exact arithmetic in quadratic fields is standard. What we add is putting them together, so that the *address* is exact, and the pyramids that keep it so.
 
 ## 7. Limits
 
 - The input must be whole numbers. Turning a measured direction into three integers is itself a rounding, and two sensors that measure differently will still disagree. What is removed is the disagreement about the *same* numbers.
 - Neighbouring places can have very different addresses, as in any tree of this kind.
-- A cell is a triangle, so distances to its neighbours are of two kinds.
+- A cell is a triangle, so distances to its neighbours are of three kinds.
 
 ## Code
 

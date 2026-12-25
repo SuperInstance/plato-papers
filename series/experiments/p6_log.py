@@ -4,11 +4,11 @@ from fractions import Fraction
 
 import golden_cells as g
 import numpy as np
-from geometry import between, from_rooms, qmul, random_turns, rooms, smallest_three
+from geometry import between, climb, from_rooms, qmul, random_turns, rooms, smallest_three
 from style import BLUE, INK, SOFT, plt, save
 
 SECONDS, PUSH = 121, 60
-STEP = 0.36329 / 2045  # 40 bits for a turn: a room (6), odd or even (1), three halves (11 each)
+STEP = 0.3649 / 2047  # 40 bits for a turn: a room (6), odd or even (1), three halves (11 each)
 LEVEL = 13      # 60 * 4^13 cells: 32 bits for a direction
 R0, W, SIZE = np.array([1_800_000, 3_000_000, 40_000]), np.array([-12_000, -17_000, -200]), 12_000  # millimetres
 own = lambda s, push: 25 * max(0, s - PUSH) ** 2 * np.array([1, 0, 0]) if push else np.zeros(3, int)  # 0.05 m/s^2
@@ -24,11 +24,22 @@ def pack_cell(cell):
     return (cell >> 2 * LEVEL & 63) << 2 * LEVEL | digits
 
 
+def pack_turns(q):
+    """Rotations as whole numbers of 40 bits."""
+    room, p = rooms(q, STEP)
+    p = p + 2048
+    assert (p >= 0).all() and (p < 4096).all() and (p % 2 == p[:, :1] % 2).all()  # all odd or all even: say it once
+    h = p // 2
+    return room << 34 | p[:, 0] % 2 << 33 | h[:, 0] << 22 | h[:, 1] << 11 | h[:, 2]
+
+
+def read_turns(n):
+    h = np.stack([n >> 22 & 2047, n >> 11 & 2047, n & 2047], 1)
+    return from_rooms(n >> 34, 2 * h + (n >> 33 & 1)[:, None] - 2048, STEP)
+
+
 def relational(q, rel, size):
-    room, p = rooms(q[None], STEP)
-    x, y, z = (int(v) for v in p[0] + 2048)
-    assert 0 <= min(x, y, z) and max(x, y, z) < 4096 and x % 2 == y % 2 == z % 2  # all odd or all even: say it once
-    turn = int(room[0]) << 34 | x % 2 << 33 | x // 2 << 22 | y // 2 << 11 | z // 2
+    turn = int(pack_turns(q[None])[0])
     rel = [int(x) for x in rel]
     far = Fraction(sum(x * x for x in rel), size * size)  # squared distance in ship lengths: a ratio, so the unit is gone
     octave = int(np.floor(512 * np.log2(float(far))))     # steps of 1/1024 octave of the distance
@@ -103,7 +114,7 @@ def solve(log, upto):
 
 
 print("size of the other one, from the log alone (truly 12, 36 and 120 m):")
-for u in (60, 65, 70, 80, 100, 120):
+for u in (60, 62, 65, 70, 80, 100, 120):
     print(f"  after {u} s:", [None if (x := solve(l, u)) is None else round(float(x), 2) for l in logs])
 for l, k in zip(logs, worlds):
     v = read(l[60])
@@ -113,11 +124,16 @@ for l, k in zip(logs, worlds):
 rng = np.random.default_rng(0)
 q = np.array([sea(s) for s in np.arange(0, 3000, 0.1)])
 m = int((2**40 / 4) ** (1 / 3))
-for name, x in (("this boat", q), ("any rotation", random_turns(1_000_000, rng))):
-    er, e3 = between(x, from_rooms(*rooms(x, STEP), STEP)), between(x, smallest_three(x, m))
+for name, x in (("this boat", q), ("any rotation", random_turns(5_000_000, rng))):
+    er, e3 = between(x, read_turns(pack_turns(x))), between(x, smallest_three(x, m))
     print(f"attitude, 40 bits, {name}: rooms worst {er.max():.4f} mean {er.mean():.4f} deg (promised {np.degrees(STEP*5**.5):.4f}); smallest three worst {e3.max():.4f} mean {e3.mean():.4f}")
     waste = 0.00038
     print(f"   laid out carelessly, 39 bits: rooms worst {between(x, from_rooms(*rooms(x, waste), waste)).max():.4f}")
+print(f"   worst found by climbing: rooms {climb(lambda q: read_turns(pack_turns(q)), rng):.4f}, smallest three {climb(lambda q: smallest_three(q, m), rng):.4f}")
+m39 = int((2**39 / 4) ** (1 / 3))
+print(f"   smallest three with 39 bits: this boat {between(q, smallest_three(q, m39)).max():.4f}, climbing {climb(lambda q: smallest_three(q, m39), rng):.4f}")
+edge = np.eye(4)[0] * np.cos(np.radians(41.75) / 2) + np.eye(4)[1] * np.sin(np.radians(41.75) / 2)
+print(f"   the farthest a room reaches along an axis fits: error {between(edge[None], read_turns(pack_turns(edge[None])))[0]:.4f}")
 d = rng.normal(size=(20000, 3)); d /= np.linalg.norm(d, axis=1)[:, None]
 ang = lambda a, b: np.degrees(2 * np.arcsin(np.linalg.norm(a - b) / 2))
 e1 = [ang(middle(pack_cell(g.cell(tuple(int(v) for v in np.rint(x * 2**24)), LEVEL))), x) for x in d]

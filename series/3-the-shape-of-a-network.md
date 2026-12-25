@@ -4,7 +4,7 @@
 
 *Paper 3 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p3_networks.py`](experiments/p3_networks.py).*
 
-**Abstract.** In a network with ReLU activations, each hidden neuron can be rescaled, and the neurons of a layer reordered, without changing any output. So a list of weights is one of infinitely many costumes for the same function. We prove that rescaling has one distinguished representative and that ratios around rectangles are what is left when scale is removed. We show three consequences in small trained networks: storing at 4 bits fails in the wrong costume and works in the right one; one fingerprint is shared by 200 disguises; and averaging a network with itself in disguise destroys it unless both are first put in the common form.
+**Abstract.** In a network with ReLU activations, each hidden neuron can be rescaled, and the neurons of a layer reordered, without changing any output. So a list of weights is one of infinitely many costumes for the same function. We prove that rescaling has one distinguished representative and, for a single matrix, that ratios around rectangles are what is left when scale is removed. We show three consequences in small trained networks: storing at 4 bits fails in the wrong costume and works in the right one; one fingerprint is shared by 200 disguises; and averaging a network with itself in disguise destroys it unless both are first put in the common form.
 
 ![One layer of one network in three costumes, and the form they share](figures/3-one-function.png)
 
@@ -32,7 +32,7 @@ Write $`a = e^{s}`$, one $`s`$ for each hidden neuron. The inputs, the constant 
 
 **Order.** After balancing, the norm of what enters a neuron no longer depends on the costume. Sorting the neurons of each layer by it removes the reordering too, as long as no two norms are equal. We call the result the *canonical form*.
 
-## 3. What is left is ratios
+## 3. What is left of one matrix is ratios
 
 **Proposition 2.** For four non-zero weights at the corners of a rectangle in $`W_k`$, the cross ratio
 
@@ -46,15 +46,17 @@ is unchanged by every rescaling. If all entries of two matrices are non-zero, th
 
 An $`m \times n`$ matrix thus has $`m + n - 1`$ numbers that are only scale and $`(m-1)(n-1)`$ that are relationships. *Check:* over 200,000 rectangles the largest relative change was 8 parts in $`10^{16}`$, which is rounding.
 
+**In a network more is left.** There the factor on a neuron's row is tied to the factor on its column in the next matrix, and inputs and outputs have none. So the products of weights along each path from an input or bias to an output are also unchanged, and they matter. Doubling the middle matrix of our network keeps every cross ratio, and changes an output by 99 percent of the largest one. The signs of the weights are unchanged too, as all factors are positive.
+
 ## 4. Demonstrations
 
 Networks for the 8 x 8 digits of scikit-learn, trained on 1,300 images and tested on 497. Disguises multiply each neuron by $`e^{1.5 g}`$, $`g`$ normal.
 
-**Four bits.** One grid for each layer, five networks each:
+**Four bits.** One grid for the weights of each layer, biases kept, five networks each:
 
 ![Accuracy after storing at 4 bits](figures/3-four-bits.png)
 
-The orange bars are at the level of guessing. They are the *same functions* as the green ones.
+The orange bars are at the level of guessing. Before rounding they were the *same functions* as the green ones. (With one grid for each neuron the fall is softer: [an earlier test](../relationships-first-paper.md) gave 57 percent.)
 
 | Activation, hidden layers | Rescaling changes an output by up to | 4 bits: as trained | Rescaled | Rescaled, then balanced |
 |---|---|---|---|---|
@@ -72,7 +74,7 @@ Changes are relative to the largest output. For tanh and SiLU the rescaled netwo
 
 ## 5. Limits
 
-- **Same fingerprint, same function. Not the other way round.** Networks can compute the same function in ways that rescaling and reordering do not connect. For which architectures these two are the only freedom is studied in [3, 4].
+- **Same fingerprint, same function up to the rounding. Not the other way round.** A change of $`10^{-8}`$ in a weight does not show. And networks can compute the same function in ways that rescaling and reordering do not connect. For which architectures these two are the only freedom is studied in [3, 4].
 - **It does not align different networks.** Two networks from different seeds, both canonical, averaged to 81 percent. Sorting by norm is not matching by meaning.
 - A fingerprint after rounding can flip if a number sits right on a rounding edge. With differences of $`10^{-15}`$ and steps of $`10^{-6}`$ that is rare, not impossible.
 - The networks are small. Attention, normalization layers and shared weights have other symmetries, which this does not treat.

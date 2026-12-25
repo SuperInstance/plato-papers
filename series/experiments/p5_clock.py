@@ -104,6 +104,8 @@ for _ in range(1000):
     b = -2 * cross(r0, w) * cross(w, c) / cross(r0, c) ** 2
     ok += smallest(b, c, r0, w) < 1e-4 * smallest(1.5 * b, c, r0, w)
 print(f"  random meetings where half as much thrust again tells at least 10,000 times more than the blind one: {ok} of 1000")
+meet = -cross(R0, u) / cross(W, u)
+print(f"  held on, that thrust brings the two together at {meet:.1f} s: distance then {np.linalg.norm(R0 + meet*W - blind*meet**2/2*u):.1e} m")
 print("collision course, bearings alone, course changed at 30 s: smallest singular value")
 line = R0 / np.linalg.norm(R0)
 for name, dv in (("faster or slower along the line of sight", 3 * line), ("across it", 3 * np.array([line[1], -line[0]]))):

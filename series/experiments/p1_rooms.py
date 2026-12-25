@@ -1,6 +1,6 @@
 """Paper 1: a rotation is a room and a place in it."""
 import numpy as np
-from geometry import FACES, SIXTY, STEPS, between, from_rooms, qmul, random_turns, rooms, smallest_three
+from geometry import FACES, SIXTY, STEPS, between, climb, from_rooms, qmul, random_turns, rooms, smallest_three
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from scipy.spatial import ConvexHull, HalfspaceIntersection
 from style import AQUA, BLUE, INK, ORANGE, SOFT, plt, save
@@ -45,6 +45,8 @@ rows = [(12, 13.58122, 8.51353, 7.47930), (14, 8.79198, 5.35416, 4.26646), (16, 
         (24, 0.86393, 0.53435, 0.34990), (26, 0.53785, 0.33598, 0.21888), (28, 0.33692, 0.21158, 0.13727),
         (32, 0.13539, 0.08394, 0.05423)]  # printed by golden/rot.c, on the quaternion sphere
 b, s3, mx, gd = np.array(rows).T
+s3 = np.array([max(old, climb(lambda q: smallest_three(q, int((2**bits / 4) ** (1 / 3) + 1e-9)), rng) / 2) for bits, old in zip(b, s3)])
+print("smallest three, worst turn found, 12 to 32 bits:", np.round(2 * s3, 4))
 bound = np.degrees((3 * np.pi / (4 * 2**b)) ** (1 / 3))
 ax = fig.add_subplot(122)
 for y, c, n in ((s3, ORANGE, "smallest three"), (mx, AQUA, "max-norm, warped"), (gd, BLUE, "rooms")):
@@ -97,7 +99,7 @@ ratio = np.radians(between(wrap(a), wrap(c)) / 2) / np.linalg.norm(a - c, axis=1
 print(f"arc on the sphere over straight distance: from {ratio.min():.4f} to {ratio.max():.6f}")
 
 # Why 1.156: the price of the lattice, and the price of straightening the room
-box = 0.40 * (2 * rng.random((4_000_000, 3)) - 1)
+box = 0.40 * (2 * rng.random((16_000_000, 3)) - 1)
 far = np.linalg.norm(box, axis=1)
 flat = box * (np.tan(far) / far)[:, None]
 volume = 0.8**3 * (flat @ FACES.T <= np.tan(np.pi / 10)).all(1).mean()
@@ -106,4 +108,6 @@ lattice = 5 * 5**0.5 * np.pi / 24
 walls = 0.8**3 * (box @ FACES.T <= np.pi / 10).all(1).mean()
 used = 2**32 * 4 * STEPS[32] ** 3 / 60
 print(f"room on the sphere {fair:.5f}; in straight coordinates {volume:.5f}; with flat walls, as stored {walls:.5f}; with the lattice cells that stick out {used:.5f}")
+edge = used / walls
+print(f"32 bits, curved walls and the same edge: {(volume*edge/fair*lattice)**(1/3):.4f}")
 print(f"lattice {lattice:.4f}; expected multiple of the bound: {(used/fair*lattice)**(1/3):.4f} as stored, {(volume/fair*lattice)**(1/3):.4f} with curved walls and many bits")
