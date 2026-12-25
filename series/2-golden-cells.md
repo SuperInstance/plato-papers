@@ -2,7 +2,7 @@
 
 **Addresses on the sphere that no two machines can disagree about**
 
-*Paper 2 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p2_cells.py`](experiments/p2_cells.py).*
+*Paper 2 in [the series](README.md). 2026-12-24. The numbers are printed by [`experiments/p2_cells.py`](experiments/p2_cells.py) and, for section 6, [`p2_bits.py`](experiments/p2_bits.py) and the Rust crate.*
 
 **Abstract.** Dividing the sphere into triangles, and those into smaller ones, gives every direction an address. Computed in floating point, that address depends on the machine: in our test two correct 32-bit programs, differing only in the order of an addition, gave different addresses to 4.4 percent of directions after 20 cuts and to 46 percent after 24. The corners of the icosahedron are whole numbers in the golden ring, where signs can be decided exactly. We prove that the address then depends on the direction alone, give the size of the numbers needed, and prove a formula for how uneven the cells are.
 
@@ -59,7 +59,33 @@ We wrote the same recipe in 32-bit floating point, twice: one adds the three pro
 
 So evenness has nothing to do with how fine the cells are. It is decided by how far the solid is from round. For the icosahedron, $`(R/d)^3 = 1.993`$. The dodecahedron alone is worse, but its corners are in the ring too. We raise a pyramid on each of its twelve faces (its peak points to a corner of the icosahedron), until the peaks are as nearly as far out as the corners as the small numbers 10 and 11 allow (19.02 against 19.05). That gives 60 equal triangles, and after many cuts **1.275**. Measured: 1.93 after five cuts and 1.24 after four, on their way there. The picture shows both.
 
-## 6. Using it
+## 6. All the cuts at once
+
+*Added 2026-12-24, after the paper went back to the engine room. Checked by [`experiments/p2_bits.py`](experiments/p2_bits.py).*
+
+The rule cuts $`n`$ times, one after another. It does not have to. Let $`x_i = w_i/S`$, so that $`x_0 + x_1 + x_2 = 1`$, and let $`X_i`$ be the first $`n`$ binary places of $`x_i`$, read as a whole number.
+
+**Theorem 5.** If no $`2^n x_i`$ is whole (the direction is not on an edge), then the digits of the address, in two bits each, are
+
+```math
+\text{high} = \overline{X_0 \oplus X_1}, \qquad \text{low} = \overline{X_0 \oplus X_2},
+```
+
+place by place, where $`\oplus`$ is exclusive or and the bar turns every bit round.
+
+*Proof.* Let $`y`$ be the weights after some cuts, divided by $`S`$. They add up to 1, so at most one is more than $`\tfrac12`$, and so at most one has a first binary place of 1. If it is $`y_i`$, the cut goes to corner $`i`$, and the new weights are $`2y - e_i`$: every number loses its first place. If there is none, the cut goes to the middle, and the new weights are $`1 - 2y`$: every number loses its first place, and *all later places turn round*, in all three together. So the first places of $`y`$ are the next places of $`x`$, either as they are or all three turned. Whichever it is, three equal bits mean the middle, digit 3, and otherwise the one that differs from the other two is the corner. Turning all three changes neither $`X_0 \oplus X_1`$ nor $`X_0 \oplus X_2`$. The four cases (equal; 0, 1 or 2 differs) give 11, 00, 01, 10. ∎
+
+The middle triangle is upside down. The loop has to remember that, and exclusive or does not care.
+
+**And back.** The bit of $`X_i`$ is 1 where the digit is $`i`$, turned round if the number of 3s before it is odd. The three numbers add up to $`2^n - 1`$ in a cell that stands like its triangle and to $`2^n - 2`$ in one upside down. Its neighbour across from corner $`i`$ has $`X_i - 1`$ in the first case and $`X_i + 1`$ in the second, and the other two unchanged. (Where $`X_i = 0`$, the neighbour is in the next triangle.)
+
+**Check.** In whole numbers, 20,000 random directions with 1 to 26 cuts: all the same as the loop. Of the 2,196 directions with whole numbers from -6 to 6, the 1,800 on no edge are all the same. **On an edge the theorem does not hold**: 84 of the other 396 differ, because there the rule goes by the order of the corners, which the bits do not know.
+
+**What it is worth.** In the Rust crate an address at 26 cuts went from 2.0 microseconds to 0.075, and the three neighbours from 6.2 to 0.03. The shares are computed in 64-bit floating point and used only when they are further from an edge than its error can reach. Otherwise the loop with whole numbers decides. That was 111 of 20 million random directions. So the address is still exact, and nearly always free of the price in Proposition 3.
+
+**What was known.** Finding the neighbours in constant time, with a few operations on bits, is Lee and Samet's, from 2000 [3], by another way: they carry a one through the address itself. The conversion between addresses and positions that we looked at [2] goes level by level. We did not see the two exclusive ors in a short search, but they are simple enough that somebody may well have them.
+
+## 7. Using it
 
 The proofs hold for any list of triangles with corners in the ring. **Which list, and in which order, is part of the address**, and two programs must share it. Ours is in two small files:
 
@@ -90,11 +116,11 @@ The [test file of the Rust crate](https://github.com/SuperInstance/constraint-th
 
 **If you must stay with floating point,** fix the order of operations. A tester's Python and JavaScript agreed on all of 20,940 directions, in 32 and in 64 bits, as long as both added in the same order. With different orders, 665 differed.
 
-## 7. What was known
+## 8. What was known
 
 Triangular grids on the icosahedron are old and well studied, and other grids are more even or have hexagons: [1] compares many, and says the hexagonal grid H3 has cells that differ nearly twofold. Exact arithmetic in quadratic fields is standard. What we add is putting them together, so that the *address* is exact, and the pyramids that keep it so.
 
-## 8. Limits
+## 9. Limits
 
 - The input must be whole numbers. Turning a measured direction into three integers is itself a rounding, and two sensors that measure differently will still disagree. What is removed is the disagreement about the *same* numbers.
 - Neighbouring places can have very different addresses, as in any tree of this kind.
@@ -107,3 +133,5 @@ Triangular grids on the icosahedron are old and well studied, and other grids ar
 ## References
 
 1. *Constructing Efficient Mesh-Based Global Grid Systems with Reduced Distortions*, [ISPRS Int. J. Geo-Inf. 13(11), 373](https://www.mdpi.com/2220-9964/13/11/373).
+2. *Encoding Conversion Algorithm of Quaternary Triangular Mesh*, [ISPRS Int. J. Geo-Inf. 11(1), 33](https://www.mdpi.com/2220-9964/11/1/33).
+3. M. Lee, H. Samet, *Navigating through Triangle Meshes Implemented as Linear Quadtrees*, [ACM Trans. Graphics 19(2)](https://doi.org/10.1145/343593.343598).
