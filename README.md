@@ -27,6 +27,13 @@ Golden-ratio geometry across the stack: sixteen claims, tested. Two were worth b
 - Why weight matrices have no geometry, and other charted rocks
 - Every number comes from [`golden/run.sh`](https://github.com/SuperInstance/plato-papers/tree/master/golden)
 
+### [Relationships First](https://github.com/SuperInstance/plato-papers/blob/master/relationships-first-paper.md)
+What a number means when only ratios are real: the weights of a network, a deep zoom, and the view from a cockpit.
+
+- One network, two pictures of it: 98 percent right or 37, at the same 8 bits
+- 32-bit numbers that stay exact 16 orders of magnitude past where 64-bit ones fail
+- What a steady clock tells a pilot, and what takes a push of the engine
+
 ## The package
 
 ```bash

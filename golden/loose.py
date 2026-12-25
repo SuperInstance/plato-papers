@@ -1,5 +1,11 @@
-import numpy as np, torch, math, random
-exec(open('splines.py').read().split('print("A.')[0])
+import math
+import random
+
+import numpy as np
+import torch
+
+from common import basis, resid, rng
+
 W=torch.load("mlp.pt")["2.weight"].numpy().astype(float);ico=np.load("ico.npy");dod=np.load("dod.npy")
 g=lambda n:np.stack(np.meshgrid(np.linspace(-1,1,n),np.linspace(-1,1,n),indexing="ij"),-1).reshape(-1,2)
 one=np.ones((W.size,1));print("mean alone holds %.3f%% of the weights' energy"%(100*(1-resid(one,W.ravel()))))
