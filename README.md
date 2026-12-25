@@ -27,6 +27,15 @@ Golden-ratio geometry across the stack: sixteen claims, tested. Two were worth b
 - Why weight matrices have no geometry, and other charted rocks
 - Every number comes from [`golden/run.sh`](https://github.com/SuperInstance/plato-papers/tree/master/golden)
 
+### [Relationships and Resolution](https://github.com/SuperInstance/plato-papers/tree/master/series)
+Six short papers, one idea each, with a proof, a picture and what did not work. Start with [the last](https://github.com/SuperInstance/plato-papers/blob/master/series/6-one-principle.md), which combines them.
+
+- [Dodecahedral Rooms](https://github.com/SuperInstance/plato-papers/blob/master/series/1-dodecahedral-rooms.md): rotations with a proven worst error
+- [Golden Cells](https://github.com/SuperInstance/plato-papers/blob/master/series/2-golden-cells.md): addresses no two machines can disagree about
+- [One Network, Many Costumes](https://github.com/SuperInstance/plato-papers/blob/master/series/3-the-shape-of-a-network.md): which part of a network's numbers says something
+- [Finer Is Not Harder](https://github.com/SuperInstance/plato-papers/blob/master/series/4-finer-is-not-harder.md): half the bits, deeper
+- [The Clock and the Thrust](https://github.com/SuperInstance/plato-papers/blob/master/series/5-clock-and-thrust.md): what a pilot can know, and what takes a push
+
 ### [Relationships First](https://github.com/SuperInstance/plato-papers/blob/master/relationships-first-paper.md)
 What a number means when only ratios are real: the weights of a network, a deep zoom, and the view from a cockpit.
 

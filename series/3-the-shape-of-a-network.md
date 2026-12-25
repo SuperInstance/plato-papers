@@ -1,0 +1,92 @@
+# One Network, Many Costumes
+
+**Which part of a network's numbers says something**
+
+*Paper 3 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p3_networks.py`](experiments/p3_networks.py).*
+
+**Abstract.** In a network with ReLU activations, each hidden neuron can be rescaled, and the neurons of a layer reordered, without changing any output. So a list of weights is one of infinitely many costumes for the same function. We prove that rescaling has one distinguished representative and that ratios around rectangles are what is left when scale is removed. We show three consequences in small trained networks: storing at 4 bits fails in the wrong costume and works in the right one; one fingerprint is shared by 200 disguises; and averaging a network with itself in disguise destroys it unless both are first put in the common form.
+
+![One layer of one network in three costumes, and the form they share](figures/3-one-function.png)
+
+*Above: 48 x 48 weights of the same trained network, as trained and twice in disguise. All three compute the same outputs. Below: their canonical form, and its fingerprint.*
+
+## 1. Setting
+
+Layer $`k`$ computes $`x_k = \sigma(W_k x_{k-1} + b_k)`$, and the last layer has no $`\sigma`$. Take a hidden neuron $`i`$, multiply all that enters it (its row of $`W_k`$, and $`b_{k,i}`$) by $`a > 0`$, and divide all that leaves it (its column of $`W_{k+1}`$) by $`a`$. If $`\sigma(ax) = a\,\sigma(x)`$ for all $`a > 0`$, every output stays the same. ReLU and leaky ReLU have this property. Tanh and SiLU do not.
+
+Write $`a = e^{s}`$, one $`s`$ for each hidden neuron. The inputs, the constant input that carries the bias, and the outputs have $`s = 0`$ and cannot be rescaled.
+
+## 2. The one balanced version
+
+**Theorem 1.** Suppose every hidden neuron lies on a path of non-zero weights from an input or bias to an output. Then among all rescalings exactly one has the smallest sum of squares of weights and biases. It is the only one in which, for every hidden neuron, the squares of what enters add up to the squares of what leaves.
+
+*Proof.* A weight $`w`$ from neuron $`j`$ to neuron $`i`$ becomes $`w\,e^{s_i - s_j}`$, so the sum of squares is $`F(s) = \sum w^2 e^{2(s_i - s_j)}`$, a sum of exponentials of linear functions, and convex.
+
+*Strictly:* along a direction $`u`$ the second derivative is $`\sum 4w^2 e^{2(s_i-s_j)}(u_i - u_j)^2`$. It vanishes only if $`u_i = u_j`$ across every non-zero weight. Follow a neuron's path to an output, where $`u = 0`$: then $`u = 0`$ everywhere.
+
+*A minimum exists:* along a ray $`s = \lambda u`$ with $`u \ne 0`$, take a neuron with $`u_i \ne 0`$ and its path from input to output. The value of $`u`$ starts at 0, is not 0 at $`i`$, and ends at 0, so somewhere on the way it goes up. The term of that weight grows without bound. A convex function that grows without bound along every ray has a minimum, and strict convexity makes it unique.
+
+*What it looks like:* setting $`\partial F/\partial s_i = 0`$ gives (squares in) $`-`$ (squares out) $`= 0`$, and a convex function has no other stationary points. ∎
+
+**Finding it.** For one neuron alone the best factor is $`a = \sqrt{\text{norm out}/\text{norm in}}`$. Going through the layers and repeating lowers $`F`$ at every step and converges to the minimum. This is known as equi-normalization [1], and in a max-norm version as cross-layer equalization [2].
+
+**Order.** After balancing, the norm of what enters a neuron no longer depends on the costume. Sorting the neurons of each layer by it removes the reordering too, as long as no two norms are equal. We call the result the *canonical form*.
+
+## 3. What is left is ratios
+
+**Proposition 2.** For four non-zero weights at the corners of a rectangle in $`W_k`$, the cross ratio
+
+```math
+\frac{W_{ij}\,W_{kl}}{W_{il}\,W_{kj}}
+```
+
+is unchanged by every rescaling. If all entries of two matrices are non-zero, they are rescalings of each other by rows and columns with factors of any sign exactly when all cross ratios agree.
+
+*Proof.* The factors of rows $`i, k`$ and columns $`j, l`$ each appear once above and once below. Conversely, if $`V`$ and $`W`$ have the same cross ratios, then with $`Q_{ij} = V_{ij}/W_{ij}`$ we get $`Q_{ij} = Q_{i1}Q_{1j}/Q_{11}`$, a row factor times a column factor. ∎
+
+An $`m \times n`$ matrix thus has $`m + n - 1`$ numbers that are only scale and $`(m-1)(n-1)`$ that are relationships. *Check:* over 200,000 rectangles the largest relative change was 8 parts in $`10^{16}`$, which is rounding.
+
+## 4. Demonstrations
+
+Networks for the 8 x 8 digits of scikit-learn, trained on 1,300 images and tested on 497. Disguises multiply each neuron by $`e^{1.5 g}`$, $`g`$ normal.
+
+**Four bits.** One grid for each layer, five networks each:
+
+![Accuracy after storing at 4 bits](figures/3-four-bits.png)
+
+The orange bars are at the level of guessing. They are the *same functions* as the green ones.
+
+| Activation, hidden layers | Rescaling changes an output by up to | 4 bits: as trained | Rescaled | Rescaled, then balanced |
+|---|---|---|---|---|
+| ReLU, 2 | $`6\cdot10^{-16}`$ | 98.0% | 11.2% | **98.1%** |
+| ReLU, 4 | $`6\cdot10^{-16}`$ | 96.4% | 9.1% | **97.3%** |
+| Leaky ReLU, 2 | $`7\cdot10^{-16}`$ | 98.1% | 10.6% | **97.8%** |
+| Tanh, 2 (*control*) | **0.39** | 98.4% | 8.8% | 98.4% |
+| SiLU, 2 (*control*) | **0.19** | 97.6% | 11.1% | 97.6% |
+
+Changes are relative to the largest output. For tanh and SiLU the rescaled network is *another function*, as the theory says. (Balancing still helps them here, because it largely undoes the rescaling.)
+
+**A fingerprint.** We made 200 disguises of one network, rescaled and shuffled, and hashed each canonical form after rounding to six decimals. Stored as they were: 200 different hashes. In canonical form: **one**. Making a single weight of the 26,122 one percent larger changed it, and five networks trained from other seeds gave five others.
+
+**An average.** Take two mild disguises of the same network, rescaled a little and shuffled, and average their weights, half and half. As stored, 50 such mixtures scored between 37 and 85 percent. In canonical form, all scored 98.8, like the network itself.
+
+## 5. Limits
+
+- **Same fingerprint, same function. Not the other way round.** Networks can compute the same function in ways that rescaling and reordering do not connect. For which architectures these two are the only freedom is studied in [3, 4].
+- **It does not align different networks.** Two networks from different seeds, both canonical, averaged to 81 percent. Sorting by norm is not matching by meaning.
+- A fingerprint after rounding can flip if a number sits right on a rounding edge. With differences of $`10^{-15}`$ and steps of $`10^{-6}`$ that is rare, not impossible.
+- The networks are small. Attention, normalization layers and shared weights have other symmetries, which this does not treat.
+- Trained networks are usually not badly out of balance, so do not expect balancing alone to improve a good 4-bit method. It protects against bad costumes.
+
+## 6. What was known
+
+Most of the theory. Rescaling and its removal are in [1, 2], canonical forms in [5], and networks that respect the symmetry in [6]. Here it is in one place, with a short proof and controls that fail where they should.
+
+## References
+
+1. P. Stock, B. Graham, R. Gribonval and H. Jégou, *Equi-normalization of Neural Networks*, [arXiv:1902.10416](https://arxiv.org/abs/1902.10416).
+2. M. Nagel and others, *A White Paper on Neural Network Quantization*, section 3.2, [arXiv:2106.08295](https://arxiv.org/abs/2106.08295).
+3. M. Phuong and C. H. Lampert, *Functional vs. parametric equivalence of ReLU networks*, [ICLR 2020](https://iclr.cc/virtual_2020/poster_Bylx-TNKvH.html).
+4. *Exploring the Complexity of Deep Neural Networks through Functional Equivalence*, [arXiv:2305.11417](https://arxiv.org/abs/2305.11417).
+5. *Geometric Flow Models over Neural Network Weights*, section 4.4, [arXiv:2504.03710](https://arxiv.org/abs/2504.03710).
+6. *Monomial Matrix Group Equivariant Neural Functional Networks*, [arXiv:2409.11697](https://arxiv.org/abs/2409.11697).
