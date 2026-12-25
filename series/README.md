@@ -1,6 +1,6 @@
 # Relationships and Resolution
 
-Six short papers. Each takes one idea, proves what can be proved, and shows it in a picture you can check yourself.
+Eight short papers. Each takes one idea, proves what can be proved, and shows it in a picture you can check yourself.
 
 | | In one line | The picture to look at |
 |---|---|---|
@@ -10,12 +10,16 @@ Six short papers. Each takes one idea, proves what can be proved, and shows it i
 | [4. Finer Is Not Harder](4-finer-is-not-harder.md) | Write the near as a difference, and half the bits go deeper | A blank square beside the picture |
 | [5. The Clock and the Thrust](5-clock-and-thrust.md) | A steady course tells you everything but the scale. A push tells you that, with one curious exception | Three worlds, one view |
 | [6. One Principle, Five Places](6-one-principle.md) | How they combine, in a boat's log of 11 bytes a second | Three logs that are one, until the engine pushes |
+| [7. It Must Show to Teach](7-it-must-show.md) | A manoeuvre tells you as much as it gives away | A wild weave that learns nothing |
+| [8. The Best Push](8-the-best-push.md) | How often the best manoeuvre reverses: a rule, partly proved, and a conjecture | Three limits, three manoeuvres |
+
+Papers 1 to 5 are the parts and 6 puts them together. Papers 7 and 8 go on from paper 5, into questions for which we found no published answer.
 
 Read 6 first for the idea, or any one alone.
 
-**What is new and what is not.** Most of the mathematics here is known, and each paper says where from. Ours are the combinations, the short proofs, the measurements, and the places where something did *not* work, which every paper lists. A second AI agent refereed the first draft and found some twenty mistakes, which are corrected. No person outside has reviewed them.
+**What is new and what is not.** Most of the mathematics here is known, and each paper says where from. Ours are the combinations, the short proofs, the measurements, and the places where something did *not* work, which every paper lists. A second AI agent refereed the drafts and found many mistakes, which are corrected. No person outside has reviewed them.
 
-**Run them.** `experiments/run.sh` makes every figure and prints the numbers, in about two and a half minutes. Two tables come from the older scripts [`golden/run.sh`](../golden/run.sh) (codes compared, paper 1) and [`relative/run.sh`](../relative/run.sh) (zoom against many digits, paper 4).
+**Run them.** `experiments/run.sh` makes every figure and prints the numbers, in about four minutes. Two tables come from the older scripts [`golden/run.sh`](../golden/run.sh) (codes compared, paper 1) and [`relative/run.sh`](../relative/run.sh) (zoom against many digits, paper 4).
 
 ```sh
 pip install numpy scipy matplotlib torch scikit-learn
