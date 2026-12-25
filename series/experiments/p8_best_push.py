@@ -138,6 +138,15 @@ for closing in (0, 0.1, 0.3, 1, 3, 10, 30):
     fake = 2 * closing * np.radians(10) / 60
     print(f"  {closing:g}: at 0.05 m/s^2, holding gives {100/(0.05*held):.0f}%, reversing {100/(0.05*half):.0f}%; floor for holding 2 x speed x bearing rate / push = {100*fake/0.05:.0f}%")
 
+print("\nholding need not be useless when it is not along the other's track: 1,500 m, 0.05 m/s^2, 0.2 deg, 2 looks a second, 60 s, closing speed unknown")
+T = np.linspace(0, 60, 121)
+for W in ((8.0, -15.0), (15.0, -20.0), (-7.0, -9.0)):
+    P = np.array([0.0, 1500.0]) + T[:, None] * np.array(W)
+    hold = np.stack([0.5 * 0.05 * T**2, 0 * T], 1)
+    back = np.stack([0.05 * np.where(T < 30, T**2 / 2, 900 - (60 - T) ** 2 / 2), 0 * T], 1)
+    e = [100 * np.radians(0.2) * min(mine(P, P - s * a, T) for s in (1, -1)) for a in (hold, back)]
+    print(f"  the other moves {W} m/s: holding across {e[0]:.0f}%, reversing half way {e[1]:.0f}%")
+
 print("\nnear by, where nothing is small: best of 12 searches over 20 pushes in any direction, against holding one push across the first line")
 T = np.linspace(0, 60, 121)
 for R0, W in ((np.array([900.0, 1500.0]), np.array([-7.0, -9.0])), (np.array([0.0, 1500.0]), np.array([8.0, 0.0])), (np.array([0.0, 800.0]), np.array([3.0, -5.0]))):

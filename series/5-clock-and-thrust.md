@@ -2,7 +2,7 @@
 
 **What a pilot can know from a flat view, and what takes a push**
 
-*Paper 5 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p5_clock.py`](experiments/p5_clock.py).*
+*Paper 5 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p5_clock.py`](experiments/p5_clock.py).*
 
 > To a pilot the view ahead is flat. Thrust adds a direction to it, like time in the song that is the flight. But time is the steady thrust that everything else is calibrated to, and the engine's thrust is what changes the pushes and pulls on the machine.
 >
@@ -94,11 +94,21 @@ On a steady course the encounter that hides its distance from a change of speed 
 
 It is a gentle thrust of an ordinary size, not a curiosity at infinity. So: **see the size too, or turn.** The hypotheses here are more than is needed. We chose them to keep the proof short.
 
-## 6. What was known
+## 6. Using it
+
+**From an accelerometer to $`a(t)`$.** Turn the readings into world axes with the attitude, and integrate twice from zero at the moment the steady course ends. **First find the sensor's offset:** average its readings while the course is steady and the engine off, and take that away. For a boat that does not turn this is enough. In a [play test](playtests/README.md) with an offset of 0.025 m/s² the size came out 75 percent wrong without this step, and 7 percent with it.
+
+**From looks to a size.** Each look gives $`y_i`$, the direction times the distance in lengths. Solve $`y_i = A + Bt_i - a(t_i)/S`$ by least squares, *each row divided by its distance in lengths*, because the errors grow with it. The solution always gives a number. Whether it means anything is told by its error bar: if the error of $`1/S`$ is not well below $`1/S`$, nothing is known yet.
+
+**Errors to expect, before you build.** For one look, a bearing error $`\sigma_\beta`$ is an error $`D\sigma_\beta`$ across the line, and a share $`f`$ of the size is $`fD`$ along it. An offset averaged over $`n`$ readings with noise $`\sigma_a`$ is known to $`\sigma_a/\sqrt n`$, and after a time $`T`$ this has become $`\tfrac12T^2\sigma_a/\sqrt n`$ of position. Compare that with the push itself, $`\tfrac12AT^2`$: *the size can never be known better than the offset is known against the push.*
+
+**Which push, and how long:** [paper 8](8-the-best-push.md).
+
+## 7. What was known
 
 That own acceleration is needed goes back to the sonar work of [1], and [2] treats three dimensions. That apparent size removes the restrictions on *how* one must move is the theme of [3]. That a camera with an accelerometer cannot find scale at constant speed is well known in robotics, for instance [4]. We have not seen the formula for $`\alpha^*`$, or Corollary 6, written out. They are a special case of the conditions in [1] and may well have been.
 
-## 7. Limits
+## 8. Limits
 
 - The other must hold its course and speed. If it can manoeuvre, a push of ours and a turn of its own can look alike.
 - We assume our own $`a(t)`$ is known. An accelerometer with an unknown constant error can hide the scale again: its error is fixed in the boat's own axes, and so is a steady engine, so the two cannot be told apart, even while the boat turns. A thrust that *changes* in the boat's axes, such as switching the engine on, does tell.

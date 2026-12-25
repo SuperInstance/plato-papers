@@ -2,7 +2,7 @@
 
 **Which part of a network's numbers says something**
 
-*Paper 3 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p3_networks.py`](experiments/p3_networks.py).*
+*Paper 3 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p3_networks.py`](experiments/p3_networks.py).*
 
 **Abstract.** In a network with ReLU activations, each hidden neuron can be rescaled, and the neurons of a layer reordered, without changing any output. So a list of weights is one of infinitely many costumes for the same function. We prove that rescaling has one distinguished representative and, for a single matrix, that ratios around rectangles are what is left when scale is removed. We show three consequences in small trained networks: storing at 4 bits fails in the wrong costume and works in the right one; one fingerprint is shared by 200 disguises; and averaging a network with itself in disguise destroys it unless both are first put in the common form.
 
@@ -72,7 +72,25 @@ Changes are relative to the largest output. For tanh and SiLU the rescaled netwo
 
 **An average.** Take two mild disguises of the same network, rescaled a little and shuffled, and average their weights, half and half. As stored, 50 such mixtures scored between 37 and 85 percent. In canonical form, all scored 98.8, like the network itself.
 
-## 5. Limits
+## 5. Using it
+
+A recipe for a model registry, in the order that matters. A tester worked it out by hitting each point in turn:
+
+1. **Check the activation.** ReLU and leaky ReLU only. For tanh the canonical form is *another function*, yet a network and its false disguise get the **same fingerprint**. The hash cannot warn you.
+2. **Fold what is linear into the weights.** Batch normalization $`y = Ax + c`$ after an activation goes into the next layer: $`W \to WA`$, $`b \to b + Wc`$. Unfolded, one test fell from 83 to 35 percent on rescaling. Folded, nothing changed.
+Batch normalization *before* the activation goes into its own layer, if its scale is positive: $`W \to AW`$, $`b \to Ab + c`$. With a negative scale it cannot be folded.
+3. **Prune**, and repeat until nothing changes. A neuron with nothing going out: remove it. A neuron with no weights coming in is a constant, $`\max(0, b)`$: add what it sends on to the next bias, then remove it. Theorem 1 does not hold for such neurons: their best factor is zero or infinite. (Neurons that never fire *for the inputs you use* are another matter. Removing them needs a stated range of inputs. Leave them, or say so.)
+4. **Balance.** For each hidden neuron let $`I = \sum(\text{weights in})^2 + b^2`$ and $`O = \sum(\text{weights out})^2`$. Multiply the row and the bias by $`a = (O/I)^{1/4}`$, divide the column by it. Go through the layers again and again, until no factor differs from 1 by more than $`10^{-13}`$. That took about 20 rounds.
+5. **Merge** neurons that do the same: rows, with bias, that are multiples of each other by a positive factor. Bring one to the scale of the other, add what leaves them, and balance again.
+6. **Sort** by the norm of what enters, and equal norms by the rounded row.
+7. **Round and hash.** Turn $`-0`$ into $`0`$ first.
+8. **Try it.** Run the original and the canonical form on some inputs, and refuse the file if they differ by more than $`10^{-9}`$ of the largest output. This catches everything the first step missed.
+
+[`playtests/registry`](playtests/registry) has this as working code. It gave one fingerprint for 50 re-exports of a network with a dead neuron, a twin and an unused neuron, and brought 4-bit accuracy back from 10 to 91.6 percent, of 92.2.
+
+**Can a network be recognized after it was stored in 4 bits?** Only roughly. A second tester built an [audit tool](playtests/firmware) that says *same*, *different* or *cannot tell*. In full precision it was right about 100 of 100 honest re-exports and 20 of 20 networks with one weight changed by 1 percent. A 4-bit copy differs from its own original by 12.7 percent in the outputs, and a 1 percent change of one weight disappears in that. A network from another seed is still told apart easily.
+
+## 6. Limits
 
 - **Same fingerprint, same function up to the rounding. Not the other way round.** A change of $`10^{-8}`$ in a weight does not show. And networks can compute the same function in ways that rescaling and reordering do not connect. For which architectures these two are the only freedom is studied in [3, 4].
 - **It does not align different networks.** Two networks from different seeds, both canonical, averaged to 81 percent. Sorting by norm is not matching by meaning.
@@ -80,7 +98,7 @@ Changes are relative to the largest output. For tanh and SiLU the rescaled netwo
 - The networks are small. Attention, normalization layers and shared weights have other symmetries, which this does not treat.
 - Trained networks are usually not badly out of balance, so do not expect balancing alone to improve a good 4-bit method. It protects against bad costumes.
 
-## 6. What was known
+## 7. What was known
 
 Most of the theory. Rescaling and its removal are in [1, 2], canonical forms in [5], and networks that respect the symmetry in [6]. Here it is in one place, with a short proof and controls that fail where they should.
 

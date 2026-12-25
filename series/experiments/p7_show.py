@@ -1,7 +1,7 @@
 """Paper 7: a manoeuvre teaches exactly as much as it shows."""
 import numpy as np
 from scipy.optimize import least_squares
-from sight import across, his, mine
+from sight import across, angle, his, mine
 from style import BLUE, INK, ORANGE, SOFT, plt, save
 
 rng = np.random.default_rng(0)
@@ -53,6 +53,27 @@ p = np.array([0.0, 1000.0]) + t[:, None] * np.array([0.0, -8.0])
 a = np.stack([0.5 * 0.05 * t**2, 0 * t], 1) * 0.01
 e = np.array([mine(p, p - a, t, i) for i in range(len(t))]) * his(p, p - a, t)
 print(f"  at the start {e[0]:.2f}, at the best moment ({t[e.argmin()]:.0f} s) {e.min():.4f}, at the end {e[-1]:.2f}")
+
+print("looking for the most that can be learned while showing the least: smallest product found (both at least 300 m apart)")
+from scipy.optimize import minimize
+
+
+def product(z, size, full=False):
+    w, shape = z[:2] * 6, np.cumsum(np.cumsum(np.repeat(z[2:].reshape(6, 2), 21, 0)[:121], 0), 0)
+    p = np.array([0.0, 1000.0]) + t[:, None] * w
+    a = shape / np.abs(shape).max() * size * 1000
+    r = p - a
+    sweep = np.degrees(abs(angle(p[:1], p[-1:])[0]))
+    if min(np.linalg.norm(p, axis=1).min(), np.linalg.norm(r, axis=1).min()) < 300 or sweep < 5:
+        return 9.0
+    return mine(p, r, t) * his(p, r, t)
+
+
+for size in (0.01, 0.03, 0.1):
+    tries = [rng.normal(size=14) for _ in range(200)]
+    tries = sorted(tries, key=lambda z: product(z, size))[:4]
+    low = min(minimize(product, z, args=(size,), method="Nelder-Mead", options={"maxfev": 1200}).fun for z in tries)
+    print(f"  push moves us by {100*size:g}%: {low:.2f}")
 
 # Does an estimator reach it? One encounter, many noisy tries
 p = np.array([0.0, 1000.0]) + t[:, None] * np.array([3.0, -2.0])

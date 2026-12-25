@@ -2,7 +2,7 @@
 
 **A rotation code with a proven worst error**
 
-*Paper 1 of 6 in [the series](README.md). 2026-12-24. The numbers are printed by [`experiments/p1_rooms.py`](experiments/p1_rooms.py), and those that compare codes by [`golden/rot.c`](../golden/rot.c) (`golden/run.sh`), which gives arcs, half the turns used here.*
+*Paper 1 in [the series](README.md). 2026-12-24. The numbers are printed by [`experiments/p1_rooms.py`](experiments/p1_rooms.py), and those that compare codes by [`golden/rot.c`](../golden/rot.c) (`golden/run.sh`), which gives arcs, half the turns used here.*
 
 **Abstract.** The sixty rotations of the icosahedron divide all rotations into sixty equal rooms, and each room is a dodecahedron. A rotation can be written as the number of its room and a point of a body-centred cubic lattice inside it. We prove a bound on the worst error, account for the distance to the best that any code could do, and compare with two codes in common use. At 32 bits the worst error is 0.108 degrees, against 0.271 for "smallest three". On average the gain is small, and below 20 bits there is none.
 
@@ -74,7 +74,39 @@ The shape of the errors says it best. At 16 bits, rooms stop at 4.96 degrees. Sm
 
 Use rooms when a bound must hold for every attitude. Otherwise the simple codes are good.
 
-## 6. What was known
+## 6. Using it
+
+**The sixty rotations.** Take all $`(\pm1,0,0,0)`$ and its rearrangements, all $`(\pm\tfrac12,\pm\tfrac12,\pm\tfrac12,\pm\tfrac12)`$, and all *even* rearrangements of $`\tfrac12(\pm\varphi, \pm1, \pm1/\varphi, 0)`$. That is 120, in 60 pairs $`\pm g`$. Keep one of each pair, in an agreed order.
+
+**Write.** (1) The room is the $`g`$ with the largest $`|g\cdot q|`$. (2) $`r = \bar g\,q`$; if its real part is negative, take $`-r`$. (3) $`v = \mathrm{atan2}(|\mathrm{Im}\,r|, \mathrm{Re}\,r)\ \mathrm{Im}\,r/|\mathrm{Im}\,r|`$. (4) Round $`v/s`$ to the nearest all-even and the nearest all-odd triple, and keep the nearer one.
+
+**Read.** $`q = g\,(\cos|v|, \sin|v|\,v/|v|)`$ with $`v = s\,x`$.
+
+**How many bits?** The number of codes is 60 times the number $`K`$ of lattice points kept in a room, so $`\lceil\log_2 60K\rceil`$ bits. Two ways to keep them:
+
+- *Simple.* $`v`$ is never longer than 0.38814, and never beyond 0.3649 along an axis. So store three whole numbers, but the common parity only once. This wastes a bit or two, and needs no table. [Paper 6](6-one-principle.md) does it in 40 bits.
+- *Tight.* Number only the points $`x`$ whose cells touch the dodecahedron: $`s\,|x\cdot f_i| \le \pi/10 + 1.113516\,s`$ for all six axes $`f_i = (\varphi, \pm1, 0)/\sqrt{\varphi^2+1}`$ and their cyclic shifts, that is $`(0.850651, \pm0.525731, 0)`$ and so on. (1.113516 is how far a cell reaches towards such an axis.) With the smallest step that still fits, this gives:
+
+| Bits | Step $`s`$ | Places $`K`$ in a room | Worst turn, proven | Smallest three, worst found |
+|---|---|---|---|---|
+| 12 | 0.1167571 | 65 | 14.96° | 27.2° |
+| 16 | 0.0386918 | 1,027 | 4.96° | 11.0° |
+| 20 | 0.0141951 | 17,331 | 1.82° | 4.37° |
+| 21 | 0.0111436 | 34,771 | **1.43°** | 3.50° |
+| 22 | 0.0087709 | 69,863 | 1.12° | 2.72° |
+| 23 | 0.0069145 | 139,711 | 0.886° | 2.15° |
+| 24 | 0.0054622 | 279,385 | 0.700° | 1.73° |
+| 25 | 0.0043183 | 558,803 | 0.553° | **1.36°** |
+| 26 | 0.0034169 | 1,117,929 | 0.438° | 1.08° |
+| 27 | 0.00270489 | 2,236,905 | 0.347° | |
+| 28 | 0.00214269 | 4,473,761 | 0.275° | 0.687° |
+| 32 | 0.00084645 | 71,582,113 | 0.108° | 0.271° |
+
+[`experiments/rooms_count.py`](experiments/rooms_count.py) counts them. **Do not round the steps down.** The count jumps at certain steps, and the best step sits just above such a jump. An earlier table here gave six digits, and in six of its rows the codes no longer fitted. A tester counted them.
+
+*Example.* A fleet of 2,000 drones reports attitude ten times a second, and an error over 1.5 degrees sets off a false alarm. Smallest three needs 25 bits, rooms 21. That is 80 kbit/s less, 8 percent of a 1 Mbit/s channel. A camera gimbal that logs 1,000 attitudes a second with a promise of 0.3 degrees needs 28 bits: 12.6 MB an hour, against 14.4 MB with smallest three in whole bits. (From the [play tests](playtests/README.md).)
+
+## 7. What was known
 
 The 600-cell has been used to sample rotations evenly, for instance in [4]. The covering property of the lattice is Bambah's [2]. We did not find this combination used as a code, and we did not search exhaustively.
 

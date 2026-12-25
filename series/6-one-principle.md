@@ -2,9 +2,9 @@
 
 **Say what is conventional once, exactly, and spend the precision on the rest**
 
-*Paper 6 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p6_log.py`](experiments/p6_log.py).*
+*Paper 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p6_log.py`](experiments/p6_log.py).*
 
-**Abstract.** The five papers before this one share a pattern: a quantity is split into a move from a group, handled exactly or dropped, and a small remainder, which gets the precision. We state the pattern, show where each paper fits, and say when the move may be dropped and when it must be kept. As a proof of concept we keep a boat's log in 11 bytes a second. In three worlds of 1, 3 and 10 times the size the logs are the same, byte for byte, for as long as the course is steady. Two seconds after the engine pushes they have parted. With the record of that push beside the log, the size of the other boat then comes out: useless at first, within 5 percent after 20 seconds of thrust, and within 1 percent after 60.
+**Abstract.** Papers 1 to 5 share a pattern: a quantity is split into a move from a group, handled exactly or dropped, and a small remainder, which gets the precision. We state the pattern, show where each paper fits, and say when the move may be dropped and when it must be kept. As a proof of concept we keep a boat's log in 11 bytes a second. In three worlds of 1, 3 and 10 times the size the logs are the same, byte for byte, for as long as the course is steady. Two seconds after the engine pushes they have parted. With the record of that push beside the log, the size of the other boat then comes out: useless at first, within 5 percent after 20 seconds of thrust, and within 1 percent after 60. That is without noise. With a realistic camera and accelerometer it is 15 and 7 percent.
 
 ![Three logs that are one until the engine pushes](figures/6-log.png)
 
@@ -75,7 +75,21 @@ The first seconds of a push are worth nothing: at 65 seconds one answer is a boa
 
 And since everything before was written in lengths of the other boat, *the whole log gets its metres at once, backwards too*: the distance at 60 seconds, unknown then, comes out as 2,253 m (true 2,256), 6,750 (6,767) and 22,402 (22,556).
 
-There is no noise here beyond the rounding of the log itself. Paper 5 has the figures with noise.
+There is no noise here beyond the rounding of the log itself.
+
+**With noise it is much harder.** A tester built a recorder from this paper, with its own simpler log, and gave it 0.1 degrees of noise in the bearing, 2 percent in the size, 0.01 m/s² in the accelerometer and an unknown offset there. 200 encounters each, a boat of 12 metres:
+
+| Push of 0.05 m/s² for | Typical error of the size |
+|---|---|
+| 5 s | 49% |
+| 10 s | 27% |
+| 20 s | 15% |
+| 30 s | 10% |
+| 60 s | 7% |
+
+Its own error bars were somewhat too small: twice the stated error covered 84 percent of cases where it should be 95. Without first averaging out the accelerometer's offset, the size was 75 percent wrong. The code is in [`playtests/blackbox`](playtests/blackbox).
+
+**For anyone who writes such a log:** keep a stretch with a steady course and the engine off, and mark it. It is what the accelerometer is calibrated against, afterwards.
 
 ## 3. Against the usual fields, at the same size
 

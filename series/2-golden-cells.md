@@ -2,7 +2,7 @@
 
 **Addresses on the sphere that no two machines can disagree about**
 
-*Paper 2 of 6 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p2_cells.py`](experiments/p2_cells.py).*
+*Paper 2 in [the series](README.md). 2026-12-24. Every number is printed by [`experiments/p2_cells.py`](experiments/p2_cells.py).*
 
 **Abstract.** Dividing the sphere into triangles, and those into smaller ones, gives every direction an address. Computed in floating point, that address depends on the machine: in our test two correct 32-bit programs, differing only in the order of an addition, gave different addresses to 4.4 percent of directions after 20 cuts and to 46 percent after 24. The corners of the icosahedron are whole numbers in the golden ring, where signs can be decided exactly. We prove that the address then depends on the direction alone, give the size of the numbers needed, and prove a formula for how uneven the cells are.
 
@@ -57,13 +57,44 @@ We wrote the same recipe in 32-bit floating point, twice: one adds the three pro
 
 *Proof.* A small flat piece of area $`dA`$ at distance $`r`$ is seen under the solid angle $`d\Omega = \cos\theta\, dA / r^2 = (d/r^3)\, dA`$. All pieces have the same $`dA`$, so the ratio is $`(r_{\max}/r_{\min})^3`$, with $`r_{\min} = d`$ and $`r_{\max} = R`$. ∎
 
-So evenness has nothing to do with how fine the cells are. It is decided by how far the solid is from round. For the icosahedron, $`(R/d)^3 = 1.993`$. The dodecahedron alone is worse, but its corners are in the ring too. We raise a pyramid on each of its twelve faces, until the peaks are as nearly as far out as the corners as the small numbers 10 and 11 allow (19.02 against 19.05). That gives 60 triangles, and **1.275**. Measured: 1.93 after five cuts and 1.24 after four, on their way there. The picture shows both.
+So evenness has nothing to do with how fine the cells are. It is decided by how far the solid is from round. For the icosahedron, $`(R/d)^3 = 1.993`$. The dodecahedron alone is worse, but its corners are in the ring too. We raise a pyramid on each of its twelve faces (its peak points to a corner of the icosahedron), until the peaks are as nearly as far out as the corners as the small numbers 10 and 11 allow (19.02 against 19.05). That gives 60 equal triangles, and after many cuts **1.275**. Measured: 1.93 after five cuts and 1.24 after four, on their way there. The picture shows both.
 
-## 6. What was known
+## 6. Using it
+
+The proofs hold for any list of triangles with corners in the ring. **Which list, and in which order, is part of the address**, and two programs must share it. Ours is in two small files:
+
+- [`golden_tables.json`](experiments/golden_tables.json): 12 peaks, 20 corners, and 60 triangles in order. A triangle $`(i, j, k)`$ means peak $`i`$ and corners $`j`$ and $`k`$. Numbers $`[a, b]`$ stand for $`a + b\varphi`$. (The list of turns belongs to paper 1.)
+- [`golden_cells.py`](experiments/golden_cells.py): the whole rule. Copy it, or translate it line by line.
+
+The points at which a first try goes wrong. Two testers built this from the paper alone, and each of these cost one of them time:
+
+1. **The heights 10 and 11.** The file holds the bare solids. **Multiply peaks by 10 and corners by 11 first**, so $`p_1 = 10\cdot\text{peak}_i`$, $`p_2 = 11\cdot\text{corner}_j`$, $`p_3 = 11\cdot\text{corner}_k`$. Without this everything still works, the keys look right, and they are *other keys*. An earlier version of this paper did not say so. A tester then had Python and JavaScript agree perfectly with each other, passed our short example, and differed from us in 97 percent of directions.
+2. **The sign of the determinant.** The weights are $`w_1 = (p_2\times p_3)\cdot d`$, and so on round. This is right when $`p_1\cdot(p_2\times p_3) > 0`$, as it is for all sixty triangles of the file. With a list of your own, turn the signs where it is negative.
+3. **Ties.** Of the faces with all $`w_i \ge 0`$ take the *first* in the list. Of the corners with $`2w_i \ge S`$ take the *first*. Zero counts as not negative.
+4. **The number.** $`\text{level}\cdot2^{59} + \text{face}\cdot4^{\text{level}} + \text{digits}`$. A digit is 0, 1 or 2 for a corner and 3 for the middle, and the first cut is the most significant. This fits 64 bits up to 26 cuts.
+5. **Use whole numbers wide enough**: 128 bits, `BigInt` in JavaScript. Python does it by itself.
+
+**Check yours against these**, to the last digit, with 20 cuts:
+
+| Direction | Face | Digits | Address |
+|---|---|---|---|
+| $`(3, -1, 2)`$ | 11 | 01120212031131223300 | 11529227235826719472 |
+| $`(1, 2, 3)`$ | 3 | 02210121032232113300 | 11529218521120302576 |
+| $`(-5, 7, 11)`$ | 1 | 32023013102301020233 | 11529217119586292271 |
+
+The [test file of the Rust crate](https://github.com/SuperInstance/constraint-theory-core) has 524 more, among them ties and edges.
+
+**Back to a direction.** Start with the weights $`(\tfrac13,\tfrac13,\tfrac13)`$ of the middle of the cell and undo the cuts, last digit first: for a corner $`i`$, $`w \to (w + e_i)/2`$. For the middle, $`w \to (1 - w)/2`$. Then $`d = \sum w_ip_i`$, with the factors 10 and 11.
+
+**When you count things in cells, divide by the area.** Even with the pyramids, equal density gives counts that differ by up to 1.27 times. On the plain icosahedron half the cells are more than 10 percent off the mean.
+
+**If you must stay with floating point,** fix the order of operations. A tester's Python and JavaScript agreed on all of 20,940 directions, in 32 and in 64 bits, as long as both added in the same order. With different orders, 665 differed.
+
+## 7. What was known
 
 Triangular grids on the icosahedron are old and well studied, and other grids are more even or have hexagons: [1] compares many, and says the hexagonal grid H3 has cells that differ nearly twofold. Exact arithmetic in quadratic fields is standard. What we add is putting them together, so that the *address* is exact, and the pyramids that keep it so.
 
-## 7. Limits
+## 8. Limits
 
 - The input must be whole numbers. Turning a measured direction into three integers is itself a rounding, and two sensors that measure differently will still disagree. What is removed is the disagreement about the *same* numbers.
 - Neighbouring places can have very different addresses, as in any tree of this kind.
