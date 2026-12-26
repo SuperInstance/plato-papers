@@ -1,0 +1,9 @@
+LICENSE
+README.md
+pyproject.toml
+src/plato_papers/__init__.py
+src/plato_papers/papers.py
+src/plato_papers.egg-info/PKG-INFO
+src/plato_papers.egg-info/SOURCES.txt
+src/plato_papers.egg-info/dependency_links.txt
+src/plato_papers.egg-info/top_level.txt
