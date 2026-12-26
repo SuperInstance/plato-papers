@@ -153,7 +153,12 @@ class PaperManager:
 
     def citation_graph(self, paper_id: str) -> dict:
         outgoing = [c.target_paper for c in self._citations.get(paper_id, [])]
-        incoming = [c.source_paper for c in self._citations.get(paper_id, [])]
+        # Citations are keyed by their *source* paper, so the incoming edges
+        # have to be found by scanning for the ones pointing at this paper.
+        incoming = [c.source_paper
+                    for citations in self._citations.values()
+                    for c in citations
+                    if c.target_paper == paper_id]
         return {"outgoing": outgoing, "incoming": incoming, "total": len(outgoing) + len(incoming)}
 
     def tags(self) -> dict[str, int]:

@@ -13,6 +13,13 @@ requires-python = ">=3.10"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.pytest.ini_options]
+# The pytest suite lives in tests/. The research playtest scripts under
+# series/playtests/ are not pytest modules: they import sibling modules from
+# their own directory and load pre-generated .npy fixtures, so pytest cannot
+# import them standalone.
+testpaths = ["tests"]
+
 [project.urls]
 Homepage = "https://github.com/SuperInstance/plato-papers"
 Repository = "https://github.com/SuperInstance/plato-papers"
